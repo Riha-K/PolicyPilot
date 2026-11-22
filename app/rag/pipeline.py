@@ -34,9 +34,33 @@ class RAGPipeline:
             raise ValueError("question is empty")
         self.ensure_ready()
         chunks = self.retrieve(cleaned, top_k=top_k)
-        result = generate_answer(cleaned, chunks)
+        best = max((c.score for c in chunks), default=-1.0)
+        weak = (not chunks) or best < settings.min_retrieval_score
+        if weak:
+            result = {
+                "answer": (
+                    "I do not have enough policy text to answer this. "
+                    "The retrieved passages are too weakly related to the question. "
+                    "Please rephrase, add a document to the knowledge base, or contact support."
+                ),
+                "backend": "retrieval-refuse",
+                "fallback": False,
+                "refused": True,
+                "sources": [
+                    {
+                        "source": c.source,
+                        "score": round(c.score, 4),
+                        "snippet": c.text[:240],
+                    }
+                    for c in chunks
+                ],
+            }
+        else:
+            result = generate_answer(cleaned, chunks)
+            result["refused"] = False
         result["top_k"] = top_k or settings.top_k
         result["chunk_count"] = self.store.count()
+        result["best_score"] = None if not chunks else round(best, 4)
         return result
 
     def health(self) -> dict:

@@ -109,7 +109,13 @@ def main() -> None:
                 answer = result.get("answer", "")
                 sources = result.get("sources", [])
                 st.markdown(answer)
-                st.caption(f"Backend: `{result.get('backend')}`")
+                if result.get("refused"):
+                    st.caption(
+                        f"Backend: `{result.get('backend')}` · "
+                        "retrieval too weak, no generated guess"
+                    )
+                else:
+                    st.caption(f"Backend: `{result.get('backend')}`")
                 if sources:
                     with st.expander("Sources used", expanded=False):
                         for s in sources:

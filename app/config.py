@@ -21,6 +21,16 @@ def _int(name: str, default: int) -> int:
         raise ValueError(f"{name} must be an integer, got {raw!r}") from exc
 
 
+def _float(name: str, default: float) -> float:
+    raw = os.getenv(name)
+    if raw is None or raw.strip() == "":
+        return default
+    try:
+        return float(raw)
+    except ValueError as exc:
+        raise ValueError(f"{name} must be a number, got {raw!r}") from exc
+
+
 class Settings:
     root: Path = ROOT
     knowledge_base_dir: Path = Path(
@@ -40,6 +50,7 @@ class Settings:
     chunk_size: int = _int("CHUNK_SIZE", 700)
     chunk_overlap: int = _int("CHUNK_OVERLAP", 120)
     top_k: int = _int("TOP_K", 4)
+    min_retrieval_score: float = _float("MIN_RETRIEVAL_SCORE", 0.25)
 
     ollama_base_url: str = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
     ollama_model: str = os.getenv("OLLAMA_MODEL", "llama3.2").strip()

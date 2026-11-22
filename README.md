@@ -9,7 +9,8 @@ Python assistant for customer-experience policy questions on shipping, billing, 
 3. Embed the chunks with a local `sentence-transformers` model
 4. Store the vectors in ChromaDB (`data/chroma/`)
 5. For a question: embed it, retrieve the top matches, and ask the chat model to answer from those passages
-6. Show the source passages in the Streamlit UI
+6. If the best match score is below `MIN_RETRIEVAL_SCORE`, refuse instead of guessing
+7. Show the source passages in the Streamlit UI
 
 Chat model: local **Ollama** (`OLLAMA_BASE_URL`, `OLLAMA_MODEL`).
 
@@ -45,6 +46,7 @@ Every value below can be overridden in `.env` (see `app/config.py`).
 | --- | --- |
 | `CHUNK_SIZE` / `CHUNK_OVERLAP` | 700 / 120 characters |
 | `TOP_K` | 4 retrieved chunks |
+| `MIN_RETRIEVAL_SCORE` | 0.25 (refuse below this cosine similarity) |
 | `EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` |
 | `COLLECTION_NAME` | `policy_pilot` |
 | `OLLAMA_MODEL` / `OLLAMA_BASE_URL` | `llama3.2` / `http://127.0.0.1:11434` |
