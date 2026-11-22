@@ -127,6 +127,7 @@ body{background:var(--bg);color:var(--text);font-family:'Lora',Georgia,serif;fon
     <a href="#rag">RAG Deep</a>
     <a href="#ragdrill">RAG Drill</a>
     <a href="#ui">Streamlit</a>
+    <a href="#api">API</a>
     <a href="#defend">Defend</a>
     <a href="#qa">Q&amp;A</a>
     <a href="#improve">Improve</a>
@@ -143,6 +144,7 @@ body{background:var(--bg);color:var(--text);font-family:'Lora',Georgia,serif;fon
     <span class="hero-tag">ChromaDB</span>
     <span class="hero-tag">MiniLM</span>
     <span class="hero-tag">Streamlit</span>
+    <span class="hero-tag">FastAPI</span>
     <span class="hero-tag">Ollama</span>
     <span class="hero-tag">Grounded Prompt</span>
     <span class="hero-tag">Citations</span>
@@ -266,6 +268,7 @@ flowchart TB
     <pre class="mermaid">
 flowchart LR
   S[streamlit_app.py] --> P[pipeline.py]
+  API[api.py FastAPI] --> P
   P --> I[ingest.py]
   P --> E[embeddings.py]
   P --> ST[store.py]
@@ -274,7 +277,6 @@ flowchart LR
   I --> E
   I --> ST
   G --> OA[Ollama]
-  G --> OL[Ollama API]
   CFG[config.py] -.-> P
   CFG -.-> I
   CFG -.-> G
@@ -577,6 +579,44 @@ result = pipe.ask(prompt, top_k=top_k)
   <div class="highlight-box"><strong>Trap:</strong> Full reindex rebuilds from <code>knowledge_base/</code> only. Uploaded temp files may disappear unless saved into that folder.</div>
 </div>
 
+<!-- HTTP API -->
+<div id="api" class="section">
+  <div class="sec-label">07b</div>
+  <h2 class="sec-title">HTTP API - FastAPI</h2>
+  <p class="sec-intro">File: <code>app/api.py</code>. Streamlit is the UI. FastAPI is JSON in front of the <strong>same</strong> <code>RAGPipeline.ask()</code>. Say that in the Elip backend question.</p>
+
+  <div class="concept-grid">
+    <div class="concept-card green">
+      <h4>GET /health</h4>
+      <p>Chunk count, embedding model, Ollama target. Status <code>200</code>. Use this to prove the process is up before <code>/ask</code>.</p>
+    </div>
+    <div class="concept-card gold">
+      <h4>POST /ask</h4>
+      <p>JSON body: <code>question</code> (required), <code>top_k</code> optional 1-8. Returns answer, backend, refused, sources with scores. Empty question → <code>400</code>.</p>
+    </div>
+    <div class="concept-card teal">
+      <h4>Refuse path</h4>
+      <p>If best cosine score is below <code>MIN_RETRIEVAL_SCORE</code> (default 0.25), <code>refused: true</code> and no LLM guess. Same rule as Streamlit.</p>
+    </div>
+    <div class="concept-card purple">
+      <h4>Docs</h4>
+      <p><code>http://127.0.0.1:8000/docs</code> is Swagger. Pipeline is created once at startup (lifespan), not per request, so MiniLM is not reloaded every call.</p>
+    </div>
+  </div>
+
+  <div class="code-block">uvicorn app.api:app --reload --port 8000
+
+POST /ask
+{"question": "What is the return window for electronics?"}
+
+200 → { answer, backend, refused, sources: [{source, score, snippet}], ... }
+400 → { "detail": "question is empty" }</div>
+
+  <div class="script-box">“Streamlit calls <strong>pipe.ask()</strong>. The API is FastAPI <strong>POST /ask</strong> on that same function. I have not deployed it to a public host; locally it is port 8000.”</div>
+
+  <div class="tip-box"><strong>HTTP one-liners:</strong> GET = read. POST = send a body. 200 = ok. 400 = client mistake. JSON = the request/response shape.</div>
+</div>
+
 <!-- DEFEND -->
 <div id="defend" class="section">
   <div class="sec-label">08</div>
@@ -586,6 +626,10 @@ result = pipe.ask(prompt, top_k=top_k)
     <div class="qa">
       <div class="q">Q: Why Ollama for generation?</div>
       <div class="a"><strong>Local and free</strong> - no API key. MiniLM is separate (embeddings only). If Ollama is down → extractive fallback from retrieved chunks.</div>
+    </div>
+    <div class="qa">
+      <div class="q">Q: How would you expose this through an API?</div>
+      <div class="a"><strong>FastAPI</strong> in <code>app/api.py</code>. <code>GET /health</code> and <code>POST /ask</code> call the same <code>RAGPipeline.ask()</code> as Streamlit. JSON body: question + optional top_k. Empty question is 400. Pipeline is created once at startup. I have not deployed this to a public URL.</div>
     </div>
     <div class="qa">
       <div class="q">Q: Which database? Where does data come from?</div>

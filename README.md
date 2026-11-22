@@ -32,7 +32,19 @@ ollama pull llama3.2
 streamlit run app/streamlit_app.py
 ```
 
-Streamlit prints a local URL, usually `http://localhost:8501`.
+Streamlit: `http://localhost:8501`.
+
+HTTP API (same pipeline):
+
+```powershell
+uvicorn app.api:app --reload --port 8000
+```
+
+Then `GET http://127.0.0.1:8000/health` and docs at `http://127.0.0.1:8000/docs`.
+
+```powershell
+curl -X POST http://127.0.0.1:8000/ask -H "Content-Type: application/json" -d "{\"question\": \"What is the return window for electronics?\"}"
+```
 
 Command list, deploy steps, and fixes: [`RUNBOOK.md`](RUNBOOK.md).
 

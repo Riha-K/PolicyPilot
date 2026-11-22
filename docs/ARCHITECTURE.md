@@ -33,7 +33,8 @@ Answer customer questions using **company knowledge**, not model memorization. T
                                 │ query top-k
 ┌──────────────┐   embed q      │
 │ Streamlit UI │───────────────►│
-│ chat + panel │                │
+│ or FastAPI   │                │
+│ POST /ask    │                │
 └──────┬───────┘                │
        │                        ▼
        │               retrieved chunks + scores
@@ -67,6 +68,7 @@ User question
 | Module | Responsibility |
 |--------|----------------|
 | `app/streamlit_app.py` | Interactive UI, upload, reindex, chat history |
+| `app/api.py` | FastAPI: GET /health, POST /ask (same pipeline) |
 | `app/rag/chunking.py` | Split long docs into overlapping chunks |
 | `app/rag/embeddings.py` | Local embedding model (cached) |
 | `app/rag/store.py` | Persistent Chroma collection |

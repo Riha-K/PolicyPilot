@@ -97,6 +97,23 @@ Open:
 http://localhost:8501
 ```
 
+HTTP API (same `RAGPipeline.ask`, JSON):
+
+```powershell
+python -m pip install -r requirements.txt
+uvicorn app.api:app --reload --port 8000
+```
+
+- Health: `http://127.0.0.1:8000/health`  (`200`)
+- Interactive docs: `http://127.0.0.1:8000/docs`
+- Ask:
+
+```powershell
+curl -X POST http://127.0.0.1:8000/ask -H "Content-Type: application/json" -d "{\"question\": \"What is the return window for electronics?\"}"
+```
+
+`400` if `question` is empty. `POST /ask` body: `question` (required), `top_k` (optional 1-8).
+
 On first launch the app:
 
 1. Downloads the embedding model (`all-MiniLM-L6-v2`) if missing
