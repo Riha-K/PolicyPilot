@@ -67,6 +67,7 @@ Every value below can be overridden in `.env` (see `app/config.py`).
 
 ```text
 app/streamlit_app.py          # chat UI
+app/api.py                    # FastAPI GET /health and POST /ask
 app/rag/                     # chunk, embed, store, answer
 knowledge_base/              # sample policy docs
 data/chroma/                 # local index, created at runtime
@@ -82,4 +83,4 @@ docs/TRAINING_GUIDE.md
 - What is the return window for electronics?
 - How can I contact support for a damaged package?
 
-<!-- refreshed: 2026-11-02 -->
+<!-- refreshed: 2026-11-26 -->

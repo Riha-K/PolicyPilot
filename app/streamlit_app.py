@@ -32,8 +32,8 @@ def get_pipeline() -> RAGPipeline:
 def main() -> None:
     st.title("PolicyPilot")
     st.caption(
-        "Grounded CX policy Q&A. Answers use retrieved knowledge-base chunks "
-        "(shipping, billing, returns, support)."
+        "Grounded CX policy Q&A. Retrieves shipping, billing, returns, and support "
+        "chunks. Refuses when the best match is below the retrieval score."
     )
 
     with st.sidebar:
