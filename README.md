@@ -5,11 +5,11 @@ Python assistant for customer-experience policy questions on shipping, billing, 
 ## What it does
 
 1. Read `.md`, `.txt`, and `.pdf` files from `knowledge_base/`
-2. Split them into overlapping chunks
+2. Split them into overlapping chunks (soft cut at a paragraph or sentence, then 120-character overlap so a rule on the seam is not lost)
 3. Embed the chunks with a local `sentence-transformers` model
-4. Store the vectors in ChromaDB (`data/chroma/`)
+4. Store the vectors in ChromaDB (`data/chroma/`, cosine)
 5. For a question: embed it, retrieve the top matches, and ask the chat model to answer from those passages
-6. If the best match score is below `MIN_RETRIEVAL_SCORE`, refuse instead of guessing
+6. If the best match score is below `MIN_RETRIEVAL_SCORE` (0.25 cosine similarity, `1 -` Chroma distance), refuse instead of guessing
 7. Show the source passages in the Streamlit UI
 
 Chat model: local **Ollama** (`OLLAMA_BASE_URL`, `OLLAMA_MODEL`).
@@ -58,7 +58,7 @@ Every value below can be overridden in `.env` (see `app/config.py`).
 | --- | --- |
 | `CHUNK_SIZE` / `CHUNK_OVERLAP` | 700 / 120 characters |
 | `TOP_K` | 4 retrieved chunks |
-| `MIN_RETRIEVAL_SCORE` | 0.25 (refuse below this cosine similarity) |
+| `MIN_RETRIEVAL_SCORE` | 0.25 (refuse if best `1 -` cosine distance is below this) |
 | `EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` |
 | `COLLECTION_NAME` | `policy_pilot` |
 | `OLLAMA_MODEL` / `OLLAMA_BASE_URL` | `llama3.2` / `http://127.0.0.1:11434` |

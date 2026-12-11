@@ -14,7 +14,13 @@ class Chunk:
 
 
 def split_text(text: str, chunk_size: int = 700, overlap: int = 120) -> list[str]:
-    """Split text into overlapping character windows, preferring paragraph breaks."""
+    """Split text into windows of about chunk_size characters.
+
+    Soft boundary: if the window is not at the end of the file, cut back to a
+    paragraph, then a sentence (". "), then a space, so we do not split a word.
+    Overlap: the next window starts `overlap` characters before this cut so a
+    rule that sits on the seam still appears in a chunk.
+    """
     cleaned = "\n".join(line.rstrip() for line in text.replace("\r\n", "\n").split("\n"))
     cleaned = cleaned.strip()
     if chunk_size < 1:
