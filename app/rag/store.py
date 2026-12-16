@@ -89,3 +89,29 @@ class VectorStore:
                 )
             )
         return out
+
+    def all_documents(self) -> tuple[list[str], list[str], list[dict[str, Any]]]:
+        """Every stored chunk: ids, texts, metadata (used to build the BM25 index)."""
+        if self.count() == 0:
+            return [], [], []
+        result = self.collection.get(include=["documents", "metadatas"])
+        return (
+            list(result.get("ids") or []),
+            [d or "" for d in (result.get("documents") or [])],
+            [m or {} for m in (result.get("metadatas") or [])],
+        )
+
+    def cosine_scores(self, ids: list[str], embedding: list[float]) -> dict[str, float]:
+        """Cosine similarity between the query and the given stored chunks."""
+        if not ids:
+            return {}
+        import numpy as np
+
+        result = self.collection.get(ids=ids, include=["embeddings"])
+        q = np.asarray(embedding, dtype=float)
+        q_norm = np.linalg.norm(q) or 1.0
+        out: dict[str, float] = {}
+        for cid, emb in zip(result.get("ids") or [], result.get("embeddings") if result.get("embeddings") is not None else []):
+            v = np.asarray(emb, dtype=float)
+            out[str(cid)] = float(v @ q / ((np.linalg.norm(v) or 1.0) * q_norm))
+        return out

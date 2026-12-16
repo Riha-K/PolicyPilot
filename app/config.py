@@ -51,6 +51,7 @@ class Settings:
     chunk_overlap: int = _int("CHUNK_OVERLAP", 120)
     top_k: int = _int("TOP_K", 4)
     min_retrieval_score: float = _float("MIN_RETRIEVAL_SCORE", 0.25)
+    hybrid_search: bool = os.getenv("HYBRID_SEARCH", "true").strip().lower() not in {"0", "false", "no", "off"}
 
     ollama_base_url: str = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
     ollama_model: str = os.getenv("OLLAMA_MODEL", "llama3.2").strip()
