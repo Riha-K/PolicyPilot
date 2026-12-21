@@ -10,3 +10,8 @@ data/chroma/
 .DS_Store
 Thumbs.db
 .streamlit/secrets.toml
+.vscode/
+.idea/
+*.egg-info/
+.coverage
+htmlcov/
