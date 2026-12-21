@@ -64,12 +64,22 @@ Every value below can be overridden in `.env` (see `app/config.py`).
 | `COLLECTION_NAME` | `policy_pilot` |
 | `OLLAMA_MODEL` / `OLLAMA_BASE_URL` | `llama3.2` / `http://127.0.0.1:11434` |
 
+## Tests
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pytest
+```
+
+The tests cover the BM25 keyword index and the chunking and overlap logic.
+
 ## Layout
 
 ```text
 app/streamlit_app.py          # chat UI
 app/api.py                    # FastAPI GET /health and POST /ask
-app/rag/                     # chunk, embed, store, answer
+app/rag/                     # chunk, embed, store, BM25, answer
+tests/                       # unit tests
 knowledge_base/              # sample policy docs
 data/chroma/                 # local index, created at runtime
 docs/ARCHITECTURE.md
