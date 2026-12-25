@@ -181,6 +181,7 @@ Or use the **Reindex** button in the sidebar.
 | Embedding download slow    | First run only; needs internet once                         |
 | Chroma lock errors         | Stop all Streamlit processes, delete `data/chroma`, restart |
 | Torch install fails        | Use Python 3.11/3.12 venv                                   |
+| Keyword match not ranking  | Check `HYBRID_SEARCH=true` in `.env`; restart after changing it |
 
 
 
