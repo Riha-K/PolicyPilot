@@ -89,6 +89,7 @@ User question
 | Grounded system prompt | Reduces hallucinations; answers cite policy constraints |
 | Streamlit | Fast interactive UI; easy local + cloud deploy |
 | Local Ollama | Fully local demo; no API key required |
+| Hybrid dense + BM25 search | Embeddings catch paraphrases; BM25 catches exact terms such as product names and codes |
 
 ## Data flow for ingest
 
