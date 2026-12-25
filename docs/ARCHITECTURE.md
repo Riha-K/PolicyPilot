@@ -57,7 +57,8 @@ Answer customer questions using **company knowledge**, not model memorization. T
 ```text
 User question
    → embed_query(question)
-   → Chroma.query(top_k)
+   → dense search (Chroma) + keyword search (BM25)
+   → merge both rankings (Reciprocal Rank Fusion), keep top_k
    → build prompt(context, question)
    → LLM.generate
    → Streamlit shows answer + source panel
@@ -70,6 +71,7 @@ User question
 | `app/streamlit_app.py` | Interactive UI, upload, reindex, chat history |
 | `app/api.py` | FastAPI: GET /health, POST /ask (same pipeline) |
 | `app/rag/chunking.py` | Split long docs into overlapping chunks |
+| `app/rag/bm25.py` | BM25 keyword index over the stored chunks |
 | `app/rag/embeddings.py` | Local embedding model (cached) |
 | `app/rag/store.py` | Persistent Chroma collection |
 | `app/rag/ingest.py` | Read files, chunk, embed, upsert |
