@@ -71,7 +71,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-The tests cover the BM25 keyword index and the chunking and overlap logic.
+The tests cover the BM25 keyword index, the chunking and overlap logic, and the config defaults. They use small stand-in data, so no models or vector store have to be running.
 
 ## Layout
 
